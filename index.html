@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="私人多 AI 網頁協作工作台，不需 API 金鑰。">
+  <title>聯智｜AI 智慧指揮中心</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><div class="brand-mark"><span></span><span></span><span></span><span></span></div><div class="brand-copy"><strong>聯智 <b>AI</b></strong><small>COMMAND CENTER</small></div></div>
+    <div class="nav-label">工作空間</div>
+    <nav aria-label="主要功能">
+      <button data-view="workspace" class="nav active"><span class="nav-icon">⌘</span> 任務工作台</button>
+      <button data-view="history" class="nav"><span class="nav-icon">◷</span> 任務紀錄 <span class="nav-count" id="historyCount">0</span></button>
+      <button data-view="settings" class="nav"><span class="nav-icon">⚙</span> 成員設定</button>
+    </nav>
+    <div class="nav-label crew-label">AI 成員</div><div id="sidebarCrew" class="sidebar-crew"></div>
+    <div class="nav-label crew-label">知識管理</div><a id="notionLink" class="crew" href="https://app.notion.com/" target="_blank" rel="noopener noreferrer"><span class="avatar" style="background:#263548;color:#fff">N</span><div><strong>Notion</strong><small>任務與成果資料庫</small></div></a>
+    <div class="sidebar-bottom"><div class="secure-icon">◇</div><div><strong>網頁協作模式</strong><small>不使用付費 API</small></div><span class="green-dot"></span></div>
+    <div class="sidebar-meta">V3.0 · 私人雲端工作台</div>
+  </aside>
+  <main>
+    <header class="topbar"><div class="top-left"><button class="mobile-menu" id="menuBtn" aria-label="開啟選單">☰</button><div class="breadcrumbs">聯智工作空間 <span>/</span> <strong id="crumb">任務工作台</strong></div></div><div class="top-actions"><span class="save-indicator"><span class="green-dot"></span><span id="saveStatus">本機自動儲存</span></span><button class="btn ghost small" id="exportBackup">備份</button><button id="newTask" class="btn primary small">＋ 新任務</button></div></header>
+    <section class="view active" id="workspace">
+      <div class="hero"><div><div class="eyebrow"><span class="green-dot"></span> 多 AI 協作工作台</div><h1>讓所有 AI 一起為你工作。</h1><p>設定目標、分派指令、收集回答，再由總指揮整合成果。</p></div><button class="btn ghost how" id="howBtn">使用說明</button></div>
+      <div class="metrics"><div class="metric"><div class="metric-label">參與成員</div><div class="metric-value" id="statMembers">5<span> 位</span></div><div class="mini-avatars" id="miniAvatars"></div></div><div class="metric"><div class="metric-label">已收集回答</div><div class="metric-value" id="statReplies">0<span> / 5</span></div><div class="progress"><span id="replyProgress"></span></div></div><div class="metric"><div class="metric-label">已完成任務</div><div class="metric-value" id="statCompleted">0</div><div class="metric-sub">含最終整合報告</div></div><div class="metric cost"><div class="metric-label">平台 API 呼叫費用</div><div class="metric-value">NT$0</div><div class="metric-sub">使用各家官方網頁額度</div></div></div>
+      <div class="mode-notice"><span class="notice-symbol">i</span><div><strong>不使用 API 金鑰</strong><span>官方網頁會在新分頁開啟。請自行送出指令並貼回回答，平台不會讀取你的帳號或自動代登入。</span></div></div>
+      <div class="panel composer" id="composer"><div class="panel-head"><div><h2>建立任務</h2><p>選擇 AI 成員、協作方式及任務目標。</p></div><span class="state-tag" id="taskState">草稿</span></div>
+        <div class="field-label">工作模式</div><div class="mode-grid"><button class="mode-card active" data-mode="roundtable"><div class="mode-icon">◎</div><strong>圓桌討論</strong><span>獨立觀點、交叉審核</span></button><button class="mode-card" data-mode="workflow"><div class="mode-icon">⌘</div><strong>團隊協作</strong><span>規劃、執行、整合</span></button><button class="mode-card" data-mode="single"><div class="mode-icon">◇</div><strong>單獨對話</strong><span>指定一位 AI 回答</span></button></div>
+        <div class="field-label between"><span>參與成員</span><button class="text-btn" id="selectAll">全選可用成員</button></div><div class="provider-grid" id="providerGrid"></div>
+        <div class="leader-row"><label for="leader">總指揮</label><select id="leader"></select><div class="leader-hint">負責最終成果整合的 AI</div></div>
+        <div class="field-label between"><label for="goal">任務內容</label><span id="characterCount">0 / 20,000</span></div><textarea id="goal" class="goal-input" maxlength="20000" placeholder="例如：請幫我比較三間台股公司的基本面、籌碼面與技術面，列出可查證的資料與風險。"></textarea>
+        <div class="template-row"><span>快速範本</span><button class="chip" data-template="stock">投資研究</button><button class="chip" data-template="trading">交易策略</button><button class="chip" data-template="store">店鋪營運</button><button class="chip" data-template="code">程式開發</button></div>
+        <label class="field-label" for="constraints">補充要求 <span class="muted">（選填）</span></label><textarea id="constraints" class="short-input" maxlength="8000" placeholder="例如：繁體中文；附可核對的資料來源；不要捏造即時資料。"></textarea>
+        <div class="composer-footer"><span id="taskHint" class="muted">設定完成後即可產生各成員的工作指令。</span><button class="btn primary" id="launch">產生工作指令</button></div><p id="formError" class="error" role="alert" hidden></p>
+      </div>
+      <div class="panel" id="dispatchPanel"><div class="panel-head"><div><h2>任務分派</h2><p>複製指令，前往官方 AI 網頁送出後，再貼回回答。</p></div><span class="state-tag" id="dispatchCount">尚未分派</span></div><div id="dispatchList"></div></div>
+      <div class="panel" id="reviewPanel"><div class="panel-head"><div><h2>交叉審核與成果整合</h2><p>把已收集的回答交給其他 AI 檢查，或由總指揮生成整合報告。</p></div><span class="state-tag" id="reviewCount">0 份回答</span></div><div id="reviewContent"></div></div>
+    </section>
+    <section class="view" id="history"><div class="hero"><div><div class="eyebrow">任務檔案</div><h1>任務紀錄</h1><p>延續過往研究、查看回答及匯出工作成果。</p></div></div><div class="panel"><div class="history-tools"><input id="historySearch" type="search" placeholder="搜尋任務關鍵字"><select id="historyFilter"><option value="all">全部狀態</option><option value="draft">草稿</option><option value="progress">進行中</option><option value="done">已完成</option></select></div><div id="historyList"></div></div></section>
+    <section class="view" id="settings"><div class="hero"><div><div class="eyebrow">成員管理</div><h1>AI 成員設定</h1><p>為每位 AI 設定專長，並從官方網站登入。</p></div></div><div class="mode-notice"><span class="notice-symbol">i</span><div><strong>無需任何金鑰或密碼</strong><span>此處只設定角色及入口網址，不會存取各家 AI 帳號。Muse 使用 Meta 官方網頁，需自行登入並確認可用資格。</span></div></div><div id="settingsList" class="settings-grid"></div><div class="panel"><div class="panel-head"><div><h2>資料與備份</h2><p>任務及回覆儲存在此瀏覽器，不會自動同步到其他裝置。匯出備份後即可在其他裝置匯入。</p></div></div><div class="flex-actions"><button class="btn ghost" id="downloadSettingsBackup">匯出 JSON 備份</button><label class="btn ghost" for="fileImport">匯入 JSON 備份</label><input id="fileImport" type="file" accept=".json,application/json" hidden></div><p class="muted" id="importResult" aria-live="polite"></p></div></section>
+    <footer>聯智 AI 智慧指揮中心 · V3.0 <span>｜</span> 任務資料由此瀏覽器保存</footer>
+  </main>
+</div>
+<dialog id="helpDialog"><div class="dialog-head"><h2>如何使用指揮中心</h2><button class="icon-button" id="closeHelp" aria-label="關閉">×</button></div><ol class="help-list"><li>選擇參與成員與工作模式，填入任務，再產生工作指令。</li><li>在每張任務卡複製指令並開啟官方 AI 網頁，使用你的原有帳號登入並送出。</li><li>複製 AI 的回答，回到本頁貼進相應的回答欄位。</li><li>選用交叉審核或總指揮的整合指令，將結果貼回最終報告。</li><li>從任務紀錄查閱或匯出；換裝置時請匯出、匯入 JSON 備份。</li></ol><p class="muted">平台不會自動傳送資料給 AI，也不會替你購買額度。</p><button class="btn primary" id="gotIt">我知道了</button></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script src="app.js" defer></script>
+</body>
+</html>
+
